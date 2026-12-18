@@ -1,0 +1,29 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.local
+
+# Runtime data
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.pcap
+*.pcapng
+*.log
+
+# Build artifacts
+/bin/
+/dist/
+/build/
+
+# Operating system
+.DS_Store
+
+# Local development
+.idea/
+.vscode/
