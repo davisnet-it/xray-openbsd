@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-RAY 0.8 · Network Security Intelligence</title>
+<link rel="stylesheet" href="/dashboard.css">
+<script defer src="/dashboard.js"></script>
+</head>
+<body>
+<svg class="icon-library" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s7-3.5 7-9V5l-7-3-7 3v8c0 5.5 7 9 7 9Z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 22s7-3.5 7-9V5l-7-3-7 3v8c0 5.5 7 9 7 9Z"/><path d="M12 8v4m0 4h.01"/></symbol>
+  <symbol id="i-verified" viewBox="0 0 24 24"><path d="M12 22s7-3.5 7-9V5l-7-3-7 3v8c0 5.5 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5m-7 5v-5h14v5"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><path d="M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M8 6a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M10 22l2-8 2 8m-3-4h2"/><circle cx="12" cy="10" r="1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h9m5 0h4M3 17h4m5 0h9"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="M5 5h14l3 5H2zM3 14h18M5 18h14"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M4 13h4l2-4 3 6 2-4h5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-pending" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+</svg>
+<div class="dashboard-frame">
+<header class="top shell">
+  <div class="masthead">
+    <div class="brand"><svg class="icon mark" aria-hidden="true"><use href="#i-shield"/></svg><div><h1>X-RAY <small>0.8 dev7</small></h1><p>Network Security Intelligence</p></div></div>
+    <div class="mast-actions">
+      <span class="badge" id="sensor-badge" role="status"><svg class="icon" aria-hidden="true"><use href="#i-pending"/></svg><span>Checking sensors…</span></span>
+      <a class="settings-shortcut" href="#settings" aria-label="Open System &amp; Settings"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg></a>
+    </div>
+  </div>
+  <nav aria-label="Dashboard" id="navigation">
+    <a href="#overview"><svg class="icon" aria-hidden="true"><use href="#i-overview"/></svg>Overview</a>
+    <a href="#security"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Security Intelligence</a>
+    <a href="#webintel"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Web Intelligence</a>
+    <a href="#network"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg>Network &amp; PF</a>
+    <a href="#fritz"><svg class="icon" aria-hidden="true"><use href="#i-radio"/></svg>FRITZ Capture</a>
+    <a href="#investigations"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Investigations</a>
+    <a href="#settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>System &amp; Settings</a>
+  </nav>
+</header>
+<main class="shell">
+  <section id="webintel" class="view" hidden>
+    <div class="heading"><div><h2>Web Intelligence</h2><p>HTTP telemetry · Threat detection</p></div></div>
+    <div class="web-toolbar"><label for="web-source">Log source</label><select id="web-source"><option value="all">All sources</option><option value="access">HTTP access</option><option value="netwatch">NetWatch</option></select><button id="web-refresh" type="button">Refresh</button><span id="web-status" role="status" class="hint"></span></div>
+    <div class="kpis web-kpis">
+      <article class="panel metric"><h3>HTTP requests</h3><strong id="web-requests">—</strong><p>Imported events</p></article>
+      <article class="panel metric"><h3>Unique clients</h3><strong id="web-clients">—</strong><p>Distinct IP addresses</p></article>
+      <article class="panel metric"><h3>Threat findings</h3><strong id="web-count">—</strong><p>Heuristic detections</p></article>
+      <article class="panel metric"><h3>Auth failures</h3><strong id="web-auth">—</strong><p>NetWatch login failures</p></article>
+    </div>
+    <article class="panel"><h3>HTTP activity</h3><p class="hint">Imported requests and errors · Empty buckets do not establish absence of traffic.</p><div id="web-chart"></div></article>
+    <div class="equal web-split"><article class="panel"><h3>HTTP status</h3><div id="web-statuses"></div></article><article class="panel"><h3>HTTP methods</h3><div id="web-methods"></div></article></div>
+    <article class="panel"><h3>Threat findings</h3><p class="hint">Heuristic indicators, not proof of compromise. No automatic blocking.</p><div id="web-findings"></div></article>
+    <article class="panel"><h3>Top clients</h3><div id="web-client-table"></div></article>
+    <article class="panel"><h3>Virtual hosts</h3><div id="web-vhosts"></div></article>
+  </section>
+  <section id="overview" class="view">
+    <div class="heading">
+      <div><h2>Overview</h2><p>Security activity ·<br>Sensor telemetry</p></div>
+      <div class="time-range"><label class="sr-only" for="range">Global time range</label><select id="range">
+        <option value="1h">Last 1h</option><option value="24h" selected>Last 24h</option><option value="7d">Last 7d</option>
+      </select></div>
+    </div>
+    <div class="kpis">
+      <article class="panel metric"><h3>Active findings</h3><svg class="icon metric-icon" aria-hidden="true"><use href="#i-alert"/></svg><strong id="active">—</strong><p id="active-review">Finding review count</p></article>
+      <article class="panel metric"><h3>Events correlated</h3><svg class="icon metric-icon" aria-hidden="true"><use href="#i-stack"/></svg><strong id="correlated">—</strong><p>Grouped by flow / signature</p></article>
+      <article class="panel metric"><h3>PF blocked IPs</h3><svg class="icon metric-icon" aria-hidden="true"><use href="#i-verified"/></svg><strong id="blocked">—</strong><p>Observed firewall actions</p></article>
+      <article class="panel metric"><h3>Capture health</h3><svg class="icon metric-icon" aria-hidden="true"><use href="#i-activity"/></svg><strong id="capture-health">—</strong><p id="capture-caption">FRITZ capture sensor</p></article>
+    </div>
+    <article class="trend"><h3>Security activity — trend</h3><div id="activity-chart"></div><p class="hint">Event volumes from stored Suricata observations</p></article>
+    <article class="priority-section"><h3>Priority findings</h3><div id="priority" class="stack"></div><a class="button primary" href="#security">Open Security Intelligence →</a></article>
+  </section>
+  <section id="security" class="view" hidden>
+    <div class="heading"><div><h2>Security Intelligence</h2><p>Correlated network and web findings</p></div></div>
+    <div class="kpis" aria-label="Severity counts">
+      <article class="panel metric"><h3>Critical</h3><strong id="soc-critical">—</strong></article>
+      <article class="panel metric"><h3>High</h3><strong id="soc-high">—</strong></article>
+      <article class="panel metric"><h3>Medium</h3><strong id="soc-medium">—</strong></article>
+      <article class="panel metric"><h3>Low / Info</h3><strong id="soc-low">—</strong></article>
+    </div>
+    <article class="finding-section">
+      <div class="row"><h3>Correlated findings</h3>
+        <label>Source <select id="soc-source"><option value="all">All sensors</option><option value="network">Network</option><option value="web">Web Intelligence</option></select></label>
+      </div>
+      <fieldset class="segmented" id="security-filter"><legend class="sr-only">Finding filter</legend>
+        <label><input name="findings" type="radio" value="All" checked><span>All</span></label>
+        <label><input name="findings" type="radio" value="Review"><span>Review</span></label>
+        <label><input name="findings" type="radio" value="Diagnostics"><span>Diagnostics</span></label>
+      </fieldset>
+      <p class="hint" id="soc-coverage" role="status"></p>
+      <div class="stack" id="findings"></div>
+      <div class="row"><button id="soc-prev" type="button" disabled>Previous</button><p id="finding-count" class="hint" role="status"></p><button id="soc-next" type="button" disabled>Next</button></div>
+    </article>
+
+  </section>
+  <section id="network" class="view" hidden>
+    <div class="heading"><div><h2>Network &amp; PF</h2><p>Firewall activity ·<br>Network telemetry</p></div></div>
+    <div class="kpis">
+      <article class="panel metric"><h3>PF states</h3><strong id="pf-states">—</strong></article>
+      <article class="panel metric">
+  <h3>Blocked addresses</h3>
+  <strong id="net-blocked" style="cursor:pointer"
+          title="Click to show blocked IPs">—</strong>
+  <div id="net-blocked-list" hidden
+     style="margin-top:10px;
+            max-height:240px;
+            overflow-y:auto;
+            overflow-x:hidden;
+            font-size:13px;
+            line-height:1.8;
+            overflow-wrap:anywhere">
+</div>
+</article>
+      <article class="panel metric"><h3>WAN throughput</h3><strong id="wan-rate">—</strong></article>
+      <article class="panel metric"><h3>Interface errors</h3><strong id="if-errors">—</strong></article>
+    </div>
+    <div class="equal network-live">
+      <article class="panel"><h3>Real-time traffic</h3><p class="hint">WAN RX / TX · updated with network telemetry</p>
+        <div class="traffic-line"><span>Download (RX)</span><strong id="live-rx">—</strong></div><div class="traffic-track"><div class="traffic-fill rx" id="live-rx-bar"></div></div>
+        <div class="traffic-line"><span>Upload (TX)</span><strong id="live-tx">—</strong></div><div class="traffic-track"><div class="traffic-fill tx" id="live-tx-bar"></div></div><p class="hint" id="traffic-peak">—</p>
+      </article>
+      <article class="panel"><h3>Cumulative traffic</h3><p class="hint">WAN counters since collector session start</p>
+        <div class="traffic-line"><span>Received</span><strong id="cumulative-rx">—</strong></div>
+        <div class="traffic-line"><span>Transmitted</span><strong id="cumulative-tx">—</strong></div>
+        <p class="hint" id="cumulative-note">Counters reset on a new capture session; not lifetime totals.</p>
+      </article>
+    </div>
+    <div class="equal">
+      <article class="panel"><h3>Firewall &amp; Spamhaus</h3><div class="traffic-line"><span>Spamhaus IP/CIDR</span><strong id="spamhaus-count">—</strong></div><div class="traffic-line"><span>Dynamic blocks</span><strong id="dynamic-count">—</strong></div><p class="hint" id="spamhaus-update">—</p></article>
+      <article class="panel"><h3>Potential scans</h3><div id="potential-scans"><p class="hint">Loading stored observations…</p></div></article>
+    </div>
+    <h3 class="section-title">Network visibility</h3>
+    <article class="outline visibility">
+      <div><div class="row"><h4>PF firewall</h4><span id="pf-visibility" class="badge">Checking…</span></div>
+        <p class="hint">Block tables · Rule counters · Interface counters · States</p></div>
+      <div><div class="row"><h4>Network flows</h4><span class="badge neutral">Aggregated</span></div>
+        <p class="hint">Traffic accounting from Suricata flow records.</p></div>
+    </article>
+    <article class="endpoint-section"><h3>Top endpoints</h3><div id="endpoints"></div></article>
+    <article class="panel">
+      <h3>PF firewall history</h3><div id="pf-chart"></div><div id="pf-counters"></div>
+      <details><summary>Live PF status, rules and tables</summary><button type="button" id="pf-load">Read PF diagnostics</button><div id="pf-diagnostics"></div></details>
+    </article>
+    <article class="panel">
+      <h3>WAN throughput history</h3><div id="wan-chart"></div>
+      <h4>Interface errors</h4><div id="interfaces"></div>
+      <h4>Recent Suricata flows</h4><div id="flows"></div>
+    </article>
+  </section>
+  <section id="fritz" class="view" hidden>
+    <div class="heading"><div><h2>FRITZ Capture</h2><p>Packet capture ·<br>Spike and manual</p></div></div>
+    <div class="row"><h3>FRITZ Packet Capture</h3><span class="badge" id="fritz-availability">Checking…</span></div>
+    <fieldset class="segmented fritz-tabs" id="fritz-tabs"><legend class="sr-only">FRITZ Capture view</legend>
+      <label><input type="radio" name="fritz-tab" value="spike" checked><span>Spike capture</span></label>
+      <label><input type="radio" name="fritz-tab" value="manual"><span>Manual query</span></label>
+      <label><input type="radio" name="fritz-tab" value="archive"><span>PCAP archive</span></label>
+    </fieldset>
+    <div id="fritz-spike">
+      <article class="panel"><h3>Traffic spike monitor</h3>
+        <p class="hint">Threshold and duration are configurable. WAN counters trigger packet capture on the configured FRITZ interfaces.</p>
+        <dl id="spike-settings" class="spike-metrics"></dl><p class="hint" id="spike-limits"></p>
+      </article>
+      <details class="outline"><summary>Recent spikes</summary><div id="spikes"></div></details>
+    </div>
+    <article class="panel" id="fritz-manual" hidden>
+      <h3>Manual query</h3><p class="hint">Start a FRITZ capture, then query the archived packets. The optional target filters the PCAP query.</p>
+      <form id="capture-form">
+        <label>Interface<select id="capture-interface" required></select></label>
+        <label>Duration<select id="capture-duration"><option value="30">30s</option><option value="60">60s</option><option value="120">120s</option></select></label>
+        <label>Filter / target<input type="text" id="capture-target" placeholder="IP or CIDR" maxlength="64"></label>
+        <button class="primary" type="submit" id="capture-start" disabled>Start capture</button>
+        <button type="button" id="capture-stop" disabled>Stop capture</button>
+      </form>
+      <p role="status" id="capture-message"></p><div id="capture-live"></div>
+    </article>
+    <article class="panel" id="fritz-archive" hidden>
+      <h3>PCAP archive</h3><p class="hint">Spike and manual captures with interface, packet count, size and retention status.</p>
+      <div id="archive"></div><div id="pcap-query" hidden>
+        <h4 id="pcap-title">Query capture</h4>
+        <form id="pcap-form"><label>Filter / target<input type="text" id="pcap-target" placeholder="IP or CIDR" maxlength="64"></label><button type="submit" class="primary">Query PCAP</button></form>
+        <p class="hint" id="pcap-note" role="status"></p><div id="pcap-rows"></div>
+      </div>
+    </article>
+  </section>
+  <section id="investigations" class="view" hidden>
+    <div class="heading"><div><h2>Investigations</h2><p>Evidence search ·<br>Network forensics</p></div></div>
+    <h3>Investigation workspace</h3>
+    <form id="investigation-form" role="search">
+      <label class="sr-only" for="investigation-query">Search evidence</label>
+      <input type="search" id="investigation-query" placeholder="Search IP, signature, domain, flow ID…" maxlength="256" required>
+      <button type="submit" aria-label="Search evidence"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+    </form>
+    <p class="hint" id="investigation-status" role="status"></p>
+    <div class="equal evidence-grid">
+      <article class="outline"><h3>Correlated findings</h3><p class="hint">Investigation cases</p><div id="investigation-findings"></div></article>
+      <article class="outline"><h3>Raw EVE events</h3><p class="hint">Forensic detail</p><div id="investigation-eve"></div><div id="investigation-flow"></div></article>
+      <article class="outline"><h3>PF observations</h3><p class="hint">Firewall evidence</p><div id="investigation-pf"></div></article>
+      <article class="outline"><h3>Related PCAP</h3><p class="hint">Packet evidence</p><div id="investigation-pcap"></div></article>
+    </div>
+    <article class="panel">
+      <h3>Evidence chain</h3>
+      <div class="chain">
+        <a href="#investigation-eve">Suricata signature <span aria-hidden="true">→</span></a>
+        <a href="#investigation-flow">Flow / endpoint correlation <span aria-hidden="true">→</span></a>
+        <a href="#investigation-pf">PF observation <span aria-hidden="true">→</span></a>
+        <a href="#investigation-pcap">PCAP attached when available</a>
+      </div>
+    </article>
+  </section>
+  <section id="settings" class="view" hidden>
+    <div class="heading"><div><h2>System &amp; Settings</h2><p>System resources · Sensor health · Prevention policy</p></div></div>
+    <article class="resource-section">
+      <h3>System resources</h3>
+      <div class="resource-grid">
+        <div class="panel resource"><span>CPU temperature</span><strong id="sys-cpu-temp">—</strong></div>
+        <div class="panel resource"><span>ACPI temperature</span><strong id="sys-acpi-temp">—</strong></div>
+        <div class="panel resource"><span>CPU frequencies</span><strong id="sys-cpu-freq">—</strong></div>
+        <div class="panel resource"><span>Load average</span><strong id="sys-load">—</strong></div>
+        <div class="panel resource resource-wide"><span>Memory (Real / Cache)</span><strong id="sys-memory">—</strong></div>
+      </div>
+      <p class="hint" id="resource-status" role="status"></p>
+    </article>
+    <article class="sensor-section">
+      <h3>Sensor health</h3><div id="health-table"></div>
+      <details><summary>Sensor diagnostics</summary><div id="suricata-detail"></div></details>
+    </article>
+    <article class="policy-section">
+      <h3>Prevention policy</h3>
+      <fieldset class="policies" aria-label="Effective prevention policy">
+        <label><input type="radio" id="policy-observe" name="policy" checked disabled>Observe only — default</label>
+        <label><input type="radio" id="policy-recommend" name="policy" disabled>Recommend PF blocks for approval</label>
+        <label><input type="radio" name="policy" disabled>Automatic PF blocking — requires explicit backend authorization</label>
+      </fieldset>
+      <p class="hint" id="current-policy" role="status">Reading policy…</p>
+      <div class="panel configuration"><h3>Configuration</h3><code>/etc/xray.json</code>
+        <p class="hint">Configuration for collectors, thresholds, retention and prevention policy.</p></div>
+    </article>
+  </section>
+</main>
+</div>
+</body>
+</html>

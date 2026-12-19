@@ -1,0 +1,68 @@
+{
+  "capture_interface": "em0",
+  "lan_interface": "re0",
+  "management_interface": "vio0",
+  "management_ipv4": "",
+  "monitored_ipv4": "192.168.20.2",
+  "fritz_client_networks": [
+    "192.168.10.0/25",
+    "192.168.30.0/24"
+  ],
+  "interfaces": {
+    "em0": "WAN / External",
+    "re0": "LAN / Internal",
+    "vio0": "Management",
+    "bridge0": "Transparent Bridge"
+  },
+  "spike": {
+    "download_mbps": 180,
+    "upload_mbps": 180,
+    "duration_seconds": 5,
+    "post_seconds": 30
+  },
+  "suricata": {
+    "enabled": true,
+    "eve_path": "/var/log/suricata/eve.json",
+    "stale_after": "90s"
+  },
+  "asn_database": "/var/db/xray/GeoLite2-ASN.mmdb",
+  "local_networks": [
+    "192.168.10.0/25",
+    "192.168.20.0/29",
+    "192.168.30.0/24"
+  ],
+  "history_file": "/var/db/xray/network-history.jsonl",
+  "prefixes": [
+    {
+      "cidr": "203.0.113.0/24",
+      "asn": "AS-EXAMPLE",
+      "organization": "Documentation example (replace with verified ASN data)",
+      "service": "Unknown",
+      "confidence": "configured"
+    }
+  ],
+  "prevention_policy": "observe",
+  "fritz": {
+    "enabled": false,
+    "url": "http://fritz.box",
+    "username": "",
+    "password": "",
+    "capture": {
+      "interfaces": [
+        "lan",
+        "guest"
+      ],
+      "wan_interface": "",
+      "duration_seconds": 30,
+      "max_duration_seconds": 120,
+      "cooldown_seconds": 300,
+      "output_directory": "/var/db/xray/captures",
+      "max_mib": 128,
+      "archive_mib": 2048,
+      "retention_days": 7
+    }
+  },
+  "reputation_mode": "observe",
+  "reputation_threshold": 100,
+  "reputation_daily_limit": 100
+}
