@@ -277,6 +277,11 @@ Source code, architecture documentation, installation procedures and configurati
 
 The project is currently focused on operational reliability, security enforcement, configuration portability and documentation.
 
+
+## Documentation
+
+- [System Architecture](docs/architecture.md)
+
 ## Roadmap
 
 ### Public Preview — 0.8
