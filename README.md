@@ -18,6 +18,17 @@ Developed and continuously tested in a real-world network environment, X-RAY foc
 
 Unlike traditional monitoring solutions focused primarily on detection and reporting, X-RAY integrates security intelligence with active network defense, enabling automated containment of malicious activity directly at the firewall level.
 
+## Screenshots
+
+### Security Overview
+
+![X-RAY Security Overview](docs/screenshots/overview.png)
+
+### Network & PF Intelligence
+
+![X-RAY Network and PF Intelligence](docs/screenshots/network-pf.png)
+
+
 ## Core Capabilities
 
 ### Network Intelligence
