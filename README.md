@@ -22,11 +22,11 @@ Unlike traditional monitoring solutions focused primarily on detection and repor
 
 ### Security Overview
 
-![X-RAY Security Overview](docs/screenshots/overview.png)
+![X-RAY Security Overview](docs/screenshots/overview.jpg)
 
 ### Network & PF Intelligence
 
-![X-RAY Network and PF Intelligence](docs/screenshots/network-pf.png)
+![X-RAY Network and PF Intelligence](docs/screenshots/network-pf.jpg)
 
 
 ## Core Capabilities
