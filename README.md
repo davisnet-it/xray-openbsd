@@ -281,6 +281,11 @@ The project is currently focused on operational reliability, security enforcemen
 ## Documentation
 
 - [System Architecture](docs/architecture.md)
+- [Development Roadmap](docs/roadmap.md)
+- [Security Policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+- [License](LICENSE)
+
 
 ## Roadmap
 
