@@ -27,7 +27,7 @@ during the build and test gate.
 ```sh
 CGO_ENABLED=1 go vet ./...
 CGO_ENABLED=1 go test -count=1 ./...
-CGO_ENABLED=1 go build -trimpath -o xray.preview . 
+CGO_ENABLED=1 go build -trimpath -o xray.preview ./cmd/xray
 ```
 
 The SQLite CLI is expected at /usr/local/bin/sqlite3. These commands must pass

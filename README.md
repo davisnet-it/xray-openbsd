@@ -53,7 +53,7 @@ Build on a separate OpenBSD development machine as an ordinary user. The source 
 ```sh
 CGO_ENABLED=1 go vet ./...
 CGO_ENABLED=1 go test -count=1 ./...
-CGO_ENABLED=1 go build -trimpath -o xray.preview .
+CGO_ENABLED=1 go build -trimpath -o xray.preview ./cmd/xray
 ```
 
 These commands were run successfully on an OpenBSD system for the 0.8.0-preview.1 snapshot. Hardware, OpenBSD version, CPU/RAM consumption and traffic capacity have not yet been documented as reproducible benchmarks. Tests and a successful build do not establish that production runtime behavior is safe.

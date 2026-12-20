@@ -9,7 +9,7 @@ import (
 )
 
 func TestPreviewExampleConfig(t *testing.T) {
-	b, err := os.ReadFile("xray.example.json")
+	b, err := os.ReadFile("../../xray.example.json")
 	if err != nil {
 		t.Fatal(err)
 	}
