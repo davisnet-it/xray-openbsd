@@ -31,8 +31,7 @@ CGO_ENABLED=1 go build -trimpath -o xray.preview .
 ```
 
 The SQLite CLI is expected at /usr/local/bin/sqlite3. These commands must pass
-on OpenBSD before tagging or publishing the preview. Neither Go compilation
-nor native integration tests were run in the source-review environment.
+on OpenBSD before tagging or publishing the preview. The following commands passed on an OpenBSD 8.0 host for this snapshot : `go vet ./...`, `go test -count=1 ./...`, and `go build -trimpath -o xray.preview .` Native runtime and integration tests remain outstanding.
 The standard Go commands replace any private build script.
 
 ## Configuration and runtime
@@ -92,6 +91,9 @@ entries. The legacy malicious/xray_dynamic tables and file paths are optional
 read-only telemetry conventions. Never point a test instance at production PF
 or copy production ban databases. Turning enforcement off does not flush
 existing PF entries; manage existing bans through the firewall administrator.
+The lookup quota is not a cap on active bans. Do not assume the separate web
+report allowlist applies to the PF enforcement path; verify protections and
+recovery before any future enforcement test.
 
 FRITZ capture is disabled in the example. Prefer HTTPS with a trusted
 certificate when supported. HTTP is for a trusted isolated management network
@@ -117,8 +119,7 @@ API key, report setting, allowlist or database is bundled.
 
 ## Remaining work before a release
 
-Native build, formatting and regression tests (including the SQLite CLI),
-OpenBSD capture/pledge and PF behavior tests in an isolated environment,
+Formatting, continued regression testing, OpenBSD capture/pledge and PF behavior tests in an isolated environment,
 dependency/advisory and licensing review, deployment service and documentation,
 and the separate end-to-end remote ingest pipeline. The PF/SQLite ban
 persistence path still has a non-atomic failure window; logging/capture/SQL
