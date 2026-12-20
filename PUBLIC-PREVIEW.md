@@ -31,7 +31,7 @@ CGO_ENABLED=1 go build -trimpath -o xray.preview ./cmd/xray
 ```
 
 The SQLite CLI is expected at /usr/local/bin/sqlite3. These commands must pass
-on OpenBSD before tagging or publishing the preview. The following commands passed on an OpenBSD 8.0 host for this snapshot : `go vet ./...`, `go test -count=1 ./...`, and `go build -trimpath -o xray.preview .` Native runtime and integration tests remain outstanding.
+on OpenBSD before tagging or publishing the preview. The reorganized source passed go test and go build on an OpenBSD 8.0 host. Runtime and integration tests remain outstanding.
 The standard Go commands replace any private build script.
 
 ## Configuration and runtime
