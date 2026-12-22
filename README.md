@@ -15,6 +15,17 @@ X-RAY has been developed privately on my gateway since version 0.1. I published 
 
 The repository contains a **public preview**, adapted from my personal deployment. The reorganized source has passed build and automated tests on OpenBSD 8.0; the public preview still needs end-to-end runtime testing. It is not a drop-in update for an existing installation.
 
+## Why OpenBSD instead of OPNsense?
+
+OPNsense is a capable firewall platform, but X-RAY started from a different place: my interest in Unix, OpenBSD and understanding how the systems I run actually work.
+
+My gateway was already built around OpenBSD and PF. Rather than replacing it, I wanted to build on that foundation: observe the traffic, bring existing security tools together, and experiment with detection and response in my own environment.
+
+One requirement came directly from my network design. X-RAY runs on a transparent OpenBSD gateway, while the FRITZ!Box handles routing and NAT. Depending on where traffic is observed, the gateway may not see the original client address. X-RAY can request packet captures from selected FRITZ!Box interfaces and use them alongside gateway observations to help investigate traffic and identify clients.
+
+X-RAY is not intended to compete with OPNsense or to be a general-purpose firewall distribution. It is a personal project shaped by the network I run and by the things I want to learn from it.
+
+
 ## A look at X-RAY
 
 ### Security Overview
