@@ -1,20 +1,19 @@
 # X-RAY
 
-### Network Security Intelligence & Active Defense for OpenBSD
+### Network security intelligence for OpenBSD
 
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 ![Platform](https://img.shields.io/badge/platform-OpenBSD-yellow)
 ![Language](https://img.shields.io/badge/language-Go-00ADD8)
 ![Version](https://img.shields.io/badge/version-0.8--preview-blue)
-![Architecture](https://img.shields.io/badge/architecture-self--hosted-green)
 
-**Network security monitoring and optional active threat prevention for OpenBSD.**
+X-RAY is a personal project I built to understand what is happening on my network. It brings together OpenBSD PF, Suricata, reputation checks and traffic observations in a single place, with a dashboard for investigation and optional firewall enforcement.
 
-X-RAY is a personal project for observing network traffic, correlating security events and investigating activity on an OpenBSD gateway. It brings PF and Suricata visibility, reputation checks, web-log intelligence and optional FRITZ!Box capture into a single dashboard.
+It grew around my own OpenBSD gateway and the questions I wanted to answer: which traffic is crossing the network, what has PF blocked, what did Suricata see, and what was happening when something unusual occurred?
 
-> **Status: source preview — not a production-ready release.** The 0.8.0-preview.1 source was built and its automated Go tests passed on an OpenBSD system. The preview's runtime configuration, PF enforcement, privilege separation and FRITZ!Box integration still need end-to-end testing in an isolated environment. Do not use it as an in-place production upgrade.
+The repository contains a **public preview**, adapted from my personal deployment. The reorganized source has passed build and automated tests on OpenBSD 8.0; the public preview still needs end-to-end runtime testing. It is not a drop-in update for an existing installation.
 
-## Screenshots
+## A look at X-RAY
 
 ### Security Overview
 
@@ -24,31 +23,33 @@ X-RAY is a personal project for observing network traffic, correlating security 
 
 ![X-RAY Network and PF Intelligence](docs/screenshots/network-pf.jpg)
 
-## Why X-RAY?
+## What it does
 
-A transparent OpenBSD bridge can observe traffic between a router and a network while PF and Suricata provide complementary firewall and detection data. X-RAY brings observations together for investigation. In a NAT deployment, optional FRITZ!Box captures can help investigate traffic on router interfaces where original client addresses are visible; availability and attribution depend on the capture interface and topology.
+- **Network and PF:** observes traffic, endpoints, firewall activity and historical events.
+- **Suricata:** reads EVE events and helps correlate IDS observations with other network data.
+- **Reputation Guard:** checks eligible public IPs against AbuseIPDB. Optional PF enforcement can add qualifying addresses to a dedicated table and request termination of matching states.
+- **Web Intelligence:** parses and analyses web access data for suspicious request patterns. The complete remote log-ingestion pipeline is a separate component and is not included in this core preview.
+- **Traffic spikes and FRITZ!Box:** detects traffic spikes and can request optional packet captures from a FRITZ!Box for further investigation. Depending on the router interface and topology, those captures can help reveal client addresses hidden behind NAT.
+- **History and integrations:** stores events and capture metadata in SQLite and can use a separately configured NetWatch endpoint.
 
-X-RAY is not a replacement for a firewall, an IDS or an incident-response process. It integrates with PF and Suricata. It does not claim to prevent every attack or identify every client behind NAT.
-
-## Capabilities
-
-- **Network and PF visibility:** traffic counters, flow information, PF block observations and historical events.
-- **Suricata integration:** reads EVE data and correlates relevant events with other observations.
-- **Investigation dashboard:** explores security events, findings, network activity and capture metadata.
-- **Web Intelligence:** parsing, aggregation and detection components for web logs. The core expects a separately populated database; the complete remote log ingestion pipeline is not included in this preview.
-- **Reputation Guard:** optional AbuseIPDB checks and, only when explicitly enabled, managed entries in a dedicated PF table. See the safety notes below.
-- **FRITZ!Box integration:** optional manual or spike-triggered packet captures and flow analysis; disabled in the example configuration. Router model, firmware, interfaces and permissions affect compatibility.
-- **NetWatch:** optional integration with a separately configured endpoint.
+I use X-RAY alongside PF and Suricata, not as a replacement for them. The diagrams and screenshots describe the project and may include capabilities of the wider personal deployment, not just this repository.
 
 ## What is in this repository?
 
-The preview includes the Go core, dashboard assets, tests, configuration example and `internal/webintel` components. The service definition, remote web-log exporter, Raspberry Pi relay, ingest receiver and importer executable/scheduling are not part of the preview snapshot reviewed here. The external TAXII integration and MCP server are separate components and are not documented as capabilities of this core.
+The repository includes the Go core, dashboard, tests, configuration example and the `internal/webintel` library. The remote log exporter, Raspberry Pi relay, ingest receiver, importer executable and its scheduling, TAXII integration and MCP server were not included in the reviewed core snapshot. The library has importer code, but the complete web-log delivery pipeline is not provided here. Error-log parsing in that importer is not implemented.
 
-The Web Intelligence library contains an importer, but this snapshot does not contain its executable or scheduling. The preview cannot by itself deliver the complete remote web-log pipeline. Error-log parsing in that importer is not implemented.
+```text
+cmd/xray/           X-RAY application, tests and embedded dashboard
+internal/webintel/  Web intelligence components
+docs/               Architecture, roadmap and screenshots
+xray.example.json   Example configuration
+```
 
 ## Build and test
 
-Build on a separate OpenBSD development machine as an ordinary user. The source requires Go 1.23.2 or later, CGO, a C compiler and SQLite 3 headers and library. Web Intelligence also invokes the SQLite CLI at `/usr/local/bin/sqlite3`.
+On an OpenBSD development machine, install Go 1.23.2 or newer, a C compiler and SQLite 3 headers and libraries. Web Intelligence also invokes the SQLite CLI at `/usr/local/bin/sqlite3`.
+
+Build as an ordinary user:
 
 ```sh
 CGO_ENABLED=1 go vet ./...
@@ -56,84 +57,62 @@ CGO_ENABLED=1 go test -count=1 ./...
 CGO_ENABLED=1 go build -trimpath -o xray.preview ./cmd/xray
 ```
 
-These commands were run successfully on an OpenBSD system for the 0.8.0-preview.1 snapshot. Hardware, OpenBSD version, CPU/RAM consumption and traffic capacity have not yet been documented as reproducible benchmarks. Tests and a successful build do not establish that production runtime behavior is safe.
+These checks passed on OpenBSD 8.0 after the repository was reorganized. They do not replace runtime testing: the public preview's PF behavior, privilege separation, FRITZ!Box captures and end-to-end ingestion still need to be tested together in an isolated environment. There is no packaged installer yet.
 
-## Configuration and dashboard
+## Before running it
 
-[`xray.example.json`](xray.example.json) is a starting point, not a configuration for your network. Review interface roles, the monitored IPv4 address, local networks and FRITZ client networks for your topology. The backend requires a root-owned, private `/etc/xray.json`; it will fail to start if the required main configuration is absent or invalid. Do not overwrite an existing deployment's configuration.
+Start with [`xray.example.json`](xray.example.json) and review the interface names, monitored IPv4 address and network ranges for your own topology. The backend requires a root-owned, private `/etc/xray.json` and fails to start if the required configuration is absent or invalid. Do not overwrite an existing deployment's configuration.
 
-The preview's web process binds to **`127.0.0.1:9091`**. There is no built-in dashboard authentication or TLS. For a test host, one option is to use an authenticated SSH tunnel:
+The preview's dashboard listens on `127.0.0.1:9091`. It has no built-in authentication or TLS. For a test host, an SSH tunnel is one option:
 
 ```sh
 ssh -N -L 9091:127.0.0.1:9091 user@openbsd-host
 ```
 
-Then open `http://127.0.0.1:9091` locally. Treat local users and tunnel access as trusted: dashboard access includes capture-control APIs. Do not expose it directly to untrusted networks.
+Open `http://127.0.0.1:9091` locally. Treat local users and tunnel access as trusted: the dashboard includes capture controls. Do not expose it directly to untrusted networks.
 
-The backend runs as root for its operating-system operations, including packet capture and PF interactions. The web proxy runs under `_xray` and connects to the backend over a private Unix socket. On OpenBSD, the web proxy uses `pledge`; the backend is not covered by that pledge. This snapshot does not implement `unveil`.
+The backend runs as root for operations including PF and packet capture. The web proxy runs as `_xray`, connects to the backend over a private Unix socket and uses OpenBSD `pledge`. That pledge applies to the web process, not the backend. The preview does not implement `unveil`.
 
-## PF and reputation safety
+## A note on automatic blocking
 
-In the example, `reputation_mode` is `observe`, the confidence threshold is `100`, and the local daily lookup limit is `100`. `observe` performs reputation lookups when configured but does **not** make Reputation Guard add or remove PF entries. Use `off` to disable those checks. `prevention_policy` is a separate dashboard recommendation setting; it does not switch Reputation Guard to enforce mode.
+Reputation Guard defaults to `observe` in the example configuration. In that mode it can make AbuseIPDB lookups, but does not add or remove PF entries. Use `off` to disable those lookups; use `enforce` only when you have reviewed and tested the behavior and PF rules for your network.
 
-`enforce` is an explicit opt-in. The preview checks completed IPv4 HTTPS handshakes to the configured endpoint, and qualifying reputation results can lead to managed entries in `xray_reputation` and a request to remove matching connection states. It uses a 24-hour managed expiry. PF rules are separate and must be designed and reviewed for the intended topology; X-RAY does not install them.
+The preview checks completed inbound IPv4 HTTPS handshakes to the configured endpoint. Qualifying results can lead to a managed PF entry with a 24-hour expiry and a request to terminate matching states. PF rules are configured separately: X-RAY does not install them. A web finding alone does not establish that the address was blocked.
 
-**Do not enable enforcement on a production gateway on the basis of this preview.** A misclassification or unsuitable PF rule can interrupt access. The daily lookup limit is not a cap on active bans. A locally enforced exemption/allowlist and a maximum number of managed bans must not be assumed without verifying the enforcement code and configuration. Existing PF entries are not automatically flushed merely by changing to `observe` or `off`. The PF update and its SQLite record are not atomic; failure can leave them out of sync. Design and test recovery and out-of-band access before any future deployment.
+Automatic enforcement can interrupt legitimate access. The daily lookup limit is not a cap on active bans, and the web-report allowlist must not be assumed to protect the PF ban path. Turning enforcement off does not flush existing entries. PF and SQLite updates are not atomic, so a failure can leave them out of sync. Test recovery and maintain independent administrative access before any deployment.
 
-Reputation lookups transmit public peer IP addresses to AbuseIPDB. The API key is read from `/etc/xray/abuseipdb.key`; the preview checks for a trusted directory and a private root-owned regular file. Web reporting has separate controls and an allowlist; do not assume that allowlist protects the PF ban path.
+Lookups send public peer IP addresses to AbuseIPDB. The API key is read from `/etc/xray/abuseipdb.key`; protect credentials, logs, databases and their backups. For more detail see the [threat model](THREAT-MODEL.md).
 
-## Sensitive data and captures
+## Packet captures and privacy
 
-FRITZ!Box credentials can be supplied in the private configuration; protect the file and backups. Reputation keys, NetWatch credentials, logs, SQLite databases and packet captures should not be committed. Do not publish production configuration or network data.
+FRITZ!Box capture is disabled in the example. Compatibility depends on the router model, firmware, interfaces and account permissions. Prefer HTTPS with a trusted certificate where available: HTTP does not encrypt session traffic.
 
-The example config sets FRITZ capture retention to seven days, a maximum of 128 MiB per capture, and an archive target of 2048 MiB. These are configuration values, not verified guarantees under every failure condition. The capture code creates its output directory with mode `0700` and new capture files with mode `0600`; existing directory permissions should be checked independently. PCAPs can contain sensitive traffic. The preview does not claim built-in PCAP encryption. Prefer HTTPS with a trusted certificate for FRITZ communication; HTTP does not encrypt session traffic.
-
-## Limitations and roadmap
-
-- Preview, not a packaged installer or a drop-in replacement for an existing deployment.
-- Runtime verification of the public preview remains outstanding, including PF rules and recovery, pledge, FRITZ captures and the end-to-end ingest path.
-- IPv4 reputation enforcement is scoped to the coded HTTPS-handshake path; a web finding is not itself proof that PF blocked the client.
-- Feed synchronization, remote log transport and MCP are separate integrations, not complete bundled features of this core snapshot.
-- No published security audit or performance benchmark; dependencies and licenses still require review.
-
-See [PUBLIC-PREVIEW.md](PUBLIC-PREVIEW.md) for additional snapshot notes and [THREAT-MODEL.md](THREAT-MODEL.md) for the preliminary trust boundaries and open risks.
+PCAPs can contain sensitive data. The example specifies seven days' retention, a 128 MiB maximum per capture and a 2048 MiB archive target; these limits still require runtime validation. New capture files are created with restrictive permissions, but check existing directory permissions and protect backups. The preview does not provide a documented PCAP-encryption feature.
 
 ## Documentation
 
-- [System Architecture](docs/architecture.md)
-- [Development Roadmap](docs/roadmap.md)
-- [Security Policy](SECURITY.md)
-- [Changelog](CHANGELOG.md)
+- [System architecture](docs/architecture.md)
+- [Development roadmap](docs/roadmap.md)
 - [Public preview notes](PUBLIC-PREVIEW.md)
-- [Preliminary threat model](THREAT-MODEL.md)
+- [Threat model](THREAT-MODEL.md)
+- [Security policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
 
-The architecture, roadmap and changelog may describe the wider deployment as well as future work; component availability should be checked against the source in the repository.
-
-## Roadmap
-
-- **0.8 public preview:** security and configuration review, runtime validation and clear documentation of the included source.
-- **0.9 portability and reliability:** configuration, installation and recovery procedures, regression coverage, FRITZ integration and separately documented distributed collection.
-- **1.0 goal:** stable core architecture and validated operational, security and upgrade documentation.
-
-These are development goals, not commitments or evidence of completed functionality.
+The architecture and roadmap may describe the wider deployment or future work as well as the public core. Hardware requirements, performance measurements and traffic capacity have not yet been published as reproducible benchmarks.
 
 ## Contributing
 
-Technical feedback, issue reports and architectural discussion are welcome through GitHub Issues. Please do not include credentials, private logs, PCAPs or personal data in public reports. Follow [SECURITY.md](SECURITY.md) for security issues.
+X-RAY is a personal project and a work in progress. Questions, technical feedback and issue reports are welcome. Please do not include credentials, private logs, PCAPs or personal data in public issues; see [SECURITY.md](SECURITY.md) for security reports.
 
 ## License
 
-ISC — see [LICENSE](LICENSE). Third-party dependencies and optional external data remain subject to their own licenses and terms.
+ISC — see [LICENSE](LICENSE). Third-party software and external data are subject to their own licenses and terms.
 
-## Acknowledgements
+## About
 
-X-RAY builds on technologies and projects including OpenBSD, PF, Suricata, Go, SQLite and AbuseIPDB. It is an independent project and is not affiliated with or endorsed by their organizations.
+I'm Davis, an Enterprise Architect and Unix enthusiast. I enjoy working with OpenBSD, network security and vintage computers. X-RAY is one of the projects I build and run in my own environment.
 
-## Author
-
-**Davis** — personal technology projects, Unix systems, network security and retrocomputing.
-
-Website: [www.davisnet.it](https://www.davisnet.it)
+More projects and retrocomputing: [www.davisnet.it](https://www.davisnet.it)
 
 ---
 
