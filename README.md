@@ -11,6 +11,8 @@ X-RAY is a personal project I built to understand what is happening on my networ
 
 It grew around my own OpenBSD gateway and the questions I wanted to answer: which traffic is crossing the network, what has PF blocked, what did Suricata see, and what was happening when something unusual occurred?
 
+X-RAY has been developed privately on my gateway since version 0.1. I published the source code once I had something working and ready to share. The public Git history starts at that point; earlier development is summarized in the [CHANGELOG](CHANGELOG.md).
+
 The repository contains a **public preview**, adapted from my personal deployment. The reorganized source has passed build and automated tests on OpenBSD 8.0; the public preview still needs end-to-end runtime testing. It is not a drop-in update for an existing installation.
 
 ## A look at X-RAY
